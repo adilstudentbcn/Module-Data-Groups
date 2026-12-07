@@ -1,12 +1,33 @@
 function parseQueryString(queryString) {
   const queryParams = {};
-  if (queryString.length === 0) {
+
+  if (typeof queryString !== "string") {
     return queryParams;
   }
-  const keyValuePairs = queryString.split("&");
+
+  const cleanedQuery = queryString.startsWith("?")
+    ? queryString.slice(1)
+    : queryString;
+
+  if (cleanedQuery.length === 0) {
+    return queryParams;
+  }
+
+  const keyValuePairs = cleanedQuery.split("&");
 
   for (const pair of keyValuePairs) {
-    const [key, value] = pair.split("=");
+    if (pair.length === 0) {
+      continue;
+    }
+
+    const separatorIndex = pair.indexOf("=");
+    const rawKey = separatorIndex === -1 ? pair : pair.slice(0, separatorIndex);
+    const rawValue =
+      separatorIndex === -1 ? "" : pair.slice(separatorIndex + 1);
+
+    const key = decodeURIComponent(rawKey);
+    const value = decodeURIComponent(rawValue);
+
     queryParams[key] = value;
   }
 
